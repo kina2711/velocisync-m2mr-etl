@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Git identity
+        run: |
+          git config user.name "kina2711"
+          git config user.email "183811251+kina2711@users.noreply.github.com"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev,cdc,serving]"
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Compile package
+        run: python -m compileall -q src
+      - name: Validate Compose configuration
+        run: |
+          cp config/.env.example .env
+          docker compose -f docker/docker-compose.yml --env-file .env config --quiet
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2

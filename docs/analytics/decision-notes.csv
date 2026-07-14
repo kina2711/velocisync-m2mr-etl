@@ -1,0 +1,6 @@
+business_question,observation,decision_note
+Activity theo thời gian,"Peak tại 16:00 UTC với 28,900 events",Dùng để lập capacity baseline; chưa suy luận daily trend
+Actor concentration,"94,950 active actors; top-10 share 13.57%","Nếu top share cao, ưu tiên bot/account classification"
+Repository concentration,"108,551 active repositories; top-10 share 9.93%",Ưu tiên support và quality review theo stable repository ID
+Workflow mix,Push 49.42%; PR 3.77%; Issue 8.33%,Không quy đổi event count trực tiếp thành delivery outcome
+Data trust,Valid 100.00%; accounting 100.00%; org coverage 22.25%,Publish source-level insight với coverage caveat; runtime dashboard vẫn cần reconciliation

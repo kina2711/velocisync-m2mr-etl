@@ -1,0 +1,22 @@
+# Local configuration and credentials
+.env
+
+# Local datasets and generated pipeline state
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+var/*
+!var/.gitkeep
+backups/
+
+# Python and notebook artifacts
+.pytest_cache/
+**/__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+
+# Local agent tooling is not part of the product repository
+.agents/

@@ -1,0 +1,101 @@
+name: velocisync-m2mr-etl
+
+services:
+  mysql:
+    image: mysql:8.4.5
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command: --server-id=223344 --log-bin=mysql-bin --binlog-format=ROW --binlog-row-image=FULL
+    ports: ["3306:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mongo:
+    image: mongo:8.0.4
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports: ["27017:27017"]
+    volumes: ["mongo_data:/data/db"]
+
+  redis:
+    image: redis:7.4.2-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    ports: ["6379:6379"]
+    volumes: ["redis_data:/data"]
+
+  zookeeper:
+    image: quay.io/debezium/zookeeper:3.0
+    environment:
+      SERVER_ID: 1
+      SERVERS: zookeeper:2888:3888
+    ports: ["2181:2181"]
+
+  kafka:
+    image: quay.io/debezium/kafka:3.0
+    depends_on: [zookeeper]
+    environment:
+      ZOOKEEPER_CONNECT: zookeeper:2181
+      ADVERTISED_HOST_NAME: kafka
+      ADVERTISED_PORT: 9092
+    ports: ["9092:9092"]
+
+  connect:
+    image: quay.io/debezium/connect:3.0
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: ${KAFKA_CONNECT_GROUP_ID}
+      CONFIG_STORAGE_TOPIC: velocisync_connect_configs
+      OFFSET_STORAGE_TOPIC: velocisync_connect_offsets
+      STATUS_STORAGE_TOPIC: velocisync_connect_statuses
+    ports: ["8083:8083"]
+
+  projection-runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    profiles: ["runner"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MONGO_HOST: mongo
+      REDIS_HOST: redis
+    volumes:
+      - ../.env:/app/.env:ro
+      - projection_state:/app/var
+    depends_on: [kafka, mongo, redis]
+
+  spark-backfill:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.spark
+    profiles: ["spark"]
+    working_dir: /workspace
+    entrypoint: ["/bin/bash", "/workspace/pipelines/run_spark_backfill.sh"]
+    environment:
+      PYTHONPATH: /workspace/src
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes: ["../:/workspace"]
+
+volumes:
+  mysql_data:
+  mongo_data:
+  redis_data:
+  projection_state:

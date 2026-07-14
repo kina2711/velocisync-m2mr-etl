@@ -1,0 +1,5 @@
+{"id":"1","type":"PushEvent","public":true,"created_at":"2015-03-01T00:00:00Z","actor":{"id":10,"login":"octo","gravatar_id":"","url":"actor-url","avatar_url":"avatar-url"},"repo":{"id":20,"name":"octo/repo","url":"repo-url"},"payload":{"size":1}}
+{"id":"1","type":"PushEvent","public":true,"created_at":"2015-03-01T00:00:00Z","actor":{"id":10,"login":"octo","gravatar_id":"","url":"actor-url","avatar_url":"avatar-url"},"repo":{"id":20,"name":"octo/repo","url":"repo-url"},"payload":{"size":1}}
+{"id":"2","type":"WatchEvent","public":true,"created_at":"2015-03-01T00:01:00Z","actor":{"id":11,"login":"hubot","gravatar_id":"","url":"actor-url","avatar_url":"avatar-url"},"repo":{"id":20,"name":"octo/repo","url":"repo-url"},"payload":{"action":"started"}}
+{"type":"PushEvent","created_at":"2015-03-01T00:02:00Z"}
+not-json

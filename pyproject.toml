@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "velocisync"
+version = "0.1.0"
+description = "Trusted multi-store GitHub activity data pipeline"
+requires-python = ">=3.11,<3.15"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+cdc = ["kafka-python>=2.0"]
+serving = ["pymongo>=4.0", "redis>=5.0"]
+spark = ["pyspark>=4.1,<4.2", "PyMySQL>=1.1"]
+analytics = ["jupyter>=1.1", "pandas>=2.2", "matplotlib>=3.9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
